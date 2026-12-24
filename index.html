@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Control Panel</title>
+  <title>জরুরি নিয়োগ বিজ্ঞপ্তি | Career Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap"
     rel="stylesheet">
@@ -12,129 +12,429 @@
     body {
       font-family: 'Hind Siliguri', sans-serif;
     }
+
+    /* Congratulations Checkmark Animation */
+    .check-circle {
+      stroke-dasharray: 166;
+      stroke-dashoffset: 166;
+      stroke-width: 3;
+      stroke: #059669;
+      fill: #ecfdf5;
+      animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+
+    .check-mark {
+      transform-origin: 50% 50%;
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      stroke: #059669;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      animation: stroke 0.4s cubic-bezier(0.65, 0, 0.45, 1) 0.5s forwards;
+    }
+
+    @keyframes stroke {
+      100% {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    @keyframes popIn {
+      0% {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+
+      70% {
+        transform: scale(1.04);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .pop-in {
+      animation: popIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Confetti Burst */
+    .confetti-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 50;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -12px;
+      width: 10px;
+      height: 16px;
+      opacity: 0.9;
+      border-radius: 2px;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-20px) rotate(0deg);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0.2;
+      }
+    }
   </style>
 </head>
 
-<body class="bg-slate-100 text-slate-800 min-h-screen">
+<body class="bg-slate-50 text-slate-800 min-h-screen">
 
-  <header class="bg-slate-900 text-white shadow">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+  <div id="confettiLayer" class="confetti-container hidden"></div>
+
+  <header class="bg-emerald-700 text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-2">
       <div>
-        <h1 class="text-lg font-bold tracking-tight">Admin Control Panel</h1>
-        <p class="text-xs text-slate-400">Private Management Console</p>
+        <h1 class="text-xl font-bold tracking-tight">জরুরি নিয়োগ বিজ্ঞপ্তি | Career Portal</h1>
+        <p class="text-xs text-emerald-100">Consumer Products Marketing &amp; Sales Team</p>
       </div>
-      <button type="button" id="adminLogoutBtn" onclick="logoutAdmin()"
-        class="hidden bg-rose-600 hover:bg-rose-700 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Sign
-        Out</button>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="logoutCandidate()" id="logoutBtn"
+          class="hidden text-sm bg-rose-500 hover:bg-rose-600 px-3.5 py-1.5 rounded-lg cursor-pointer transition">লগআউট</button>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-8">
+  <main class="max-w-5xl mx-auto px-4 py-6">
 
-    <!-- Admin Login -->
-    <section id="sec-adminLogin" class="max-w-sm mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-      <h2 class="text-lg font-bold mb-1 text-slate-900">Admin Sign In</h2>
-      <p class="text-xs text-slate-500 mb-4">Authorized personnel only</p>
-      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
-        <div>
-          <label class="block text-sm font-medium mb-1">Username</label>
-          <input type="text" id="adminUser" required placeholder="admin"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-700">
+    <!-- Job Summary Banner -->
+    <section id="jobBanner" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-6">
+      <span class="inline-block bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-0.5 rounded-full mb-2">আসন
+        সংখ্যা সীমিত</span>
+      <h2 class="text-lg font-bold text-slate-900">নিয়োগের পদ ও মাসিক বেতন</h2>
+      <div class="mt-2 grid sm:grid-cols-3 gap-3 text-sm">
+        <div class="bg-emerald-50 border border-emerald-100 p-3 rounded-xl">
+          <p class="font-bold text-emerald-900">Marketing Executive (ME)</p>
+          <p class="text-emerald-700">১২,০০০–১৫,০০০ টাকা</p>
         </div>
-        <div>
-          <label class="block text-sm font-medium mb-1">Password</label>
-          <input type="password" id="adminPass" required placeholder="Enter admin password"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-700">
+        <div class="bg-emerald-50 border border-emerald-100 p-3 rounded-xl">
+          <p class="font-bold text-emerald-900">Marketing Manager (MM)</p>
+          <p class="text-emerald-700">২৫,০০০–৩০,০০০ টাকা</p>
         </div>
-        <button type="submit" id="adminLoginBtn"
-          class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg text-sm cursor-pointer">Sign
-          In</button>
-      </form>
-      <div id="adminLoginMsg" class="mt-3 text-sm text-rose-600 text-center font-medium"></div>
+        <div class="bg-emerald-50 border border-emerald-100 p-3 rounded-xl">
+          <p class="font-bold text-emerald-900">AGM / RSM</p>
+          <p class="text-emerald-700">৪০,০০০–৫০,০০০ টাকা</p>
+        </div>
+      </div>
+      <p class="text-xs text-slate-500 mt-3">
+        <strong>বয়সসীমা:</strong> ২০–৪০ বছর | <strong>যোগ্যতা:</strong> ন্যূনতম এসএসসি / এইচএসসি / স্নাতক |
+        <strong>অগ্রাধিকার:</strong> অবসরপ্রাপ্ত সেনা/পুলিশ কর্মকর্তা ও অভিজ্ঞ প্রার্থীরা।
+      </p>
+      <p class="text-xs text-slate-500 mt-1">
+        <strong>অফিস:</strong> আলহাজ টাওয়ার, ৬ষ্ঠ তলা, ৮২ মতিঝিল সি/এ, ঢাকা-১০০০ (মেট্রোরেল স্টেশনের পাশে)
+      </p>
     </section>
 
-    <!-- Admin Dashboard -->
-    <section id="sec-adminDash" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-      <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+    <!-- 1. LOGIN / REGISTER -->
+    <section id="sec-auth" class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+      <div class="flex border-b border-slate-200 mb-5">
+        <button type="button" id="tabLogin" onclick="toggleAuthTab('login')"
+          class="flex-1 pb-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 cursor-pointer">লগইন
+          করুন</button>
+        <button type="button" id="tabRegister" onclick="toggleAuthTab('register')"
+          class="flex-1 pb-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 cursor-pointer">নতুন
+          আইডি তৈরি করুন</button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
-          <h2 class="text-lg font-bold text-slate-900">Candidate Applications</h2>
-          <p class="text-xs text-slate-500">View applicant addresses, photos, CVs, verify WhatsApp, and accept/decline
-            candidates</p>
+          <label class="block text-sm font-medium mb-1">মোবাইল নম্বর</label>
+          <input type="text" id="loginPhone" required placeholder="01XXXXXXXXX"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
         </div>
-        <div class="flex gap-2">
-          <button type="button" onclick="switchAdminTab('apps')" id="adminTabApps"
-            class="bg-slate-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Applications</button>
-          <button type="button" onclick="switchAdminTab('settings')" id="adminTabSettings"
-            class="bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Settings</button>
+        <div>
+          <label class="block text-sm font-medium mb-1">পাসওয়ার্ড</label>
+          <input type="password" id="loginPass" required placeholder="আপনার পাসওয়ার্ড"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
         </div>
+        <button type="submit" id="loginBtn"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm transition cursor-pointer">লগইন
+          করুন</button>
+      </form>
+
+      <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">পূর্ণ নাম</label>
+          <input type="text" id="regName" required placeholder="আপনার পূর্ণ নাম লিখুন"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">মোবাইল নম্বর (User ID)</label>
+          <input type="text" id="regPhone" required placeholder="01XXXXXXXXX"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+          <p class="text-[11px] text-slate-500 mt-1">একটি নম্বর দিয়ে একবারই রেজিস্ট্রেশন করা যাবে।</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">পাসওয়ার্ড তৈরি করুন</label>
+          <input type="password" id="regPass" required minlength="4" placeholder="কমপক্ষে ৪ অক্ষর"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+        </div>
+        <button type="submit" id="regBtn"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm transition cursor-pointer">আইডি
+          তৈরি করে এগিয়ে যান</button>
+      </form>
+
+      <div id="authMsg" class="mt-3 text-sm text-center font-medium"></div>
+    </section>
+
+    <!-- 2. APPLICATION FORM -->
+    <section id="sec-apply" class="hidden space-y-6">
+      <div
+        class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <p class="text-sm font-bold text-emerald-900">স্বাগতম, <span id="userNameDisplay"></span></p>
+          <p class="text-xs text-emerald-700">আপনার ক্যান্ডিডেট আইডি: <strong id="userIdDisplay"></strong></p>
+        </div>
+        <button type="button" onclick="loadMyApps()"
+          class="text-xs bg-white border border-emerald-300 px-3 py-1.5 rounded-lg hover:bg-emerald-100 cursor-pointer">আবেদনের
+          অবস্থা রিফ্রেশ করুন</button>
       </div>
 
-      <!-- Applications Tab -->
-      <div id="adminPaneApps" class="overflow-x-auto">
-        <div class="flex justify-end mb-2">
-          <button type="button" onclick="loadAdminApps()"
-            class="bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Refresh
-            List</button>
-        </div>
-        <table class="w-full text-left text-xs border-collapse">
-          <thead>
-            <tr class="bg-slate-100 text-slate-600 border-b">
-              <th class="p-3">ID</th>
-              <th class="p-3">Candidate</th>
-              <th class="p-3">Position</th>
-              <th class="p-3">Addresses (Permanent &amp; Present)</th>
-              <th class="p-3">Details</th>
-              <th class="p-3">Files</th>
-              <th class="p-3">Status</th>
-              <th class="p-3 text-right">Action</th>
-            </tr>
-          </thead>
-          <tbody id="adminTableBody" class="divide-y divide-slate-200"></tbody>
-        </table>
+      <div id="myAppsBox" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <h3 class="font-bold text-sm mb-3">আপনার জমাকৃত আবেদনসমূহ</h3>
+        <div id="myAppsList" class="space-y-2 text-sm"></div>
       </div>
 
-      <!-- Settings Tab -->
-      <div id="adminPaneSettings" class="hidden max-w-xl">
-        <form onsubmit="handleSaveSettings(event)" class="space-y-4">
-          <div>
-            <label class="block text-sm font-medium mb-1">Google Sheet ID or Full URL</label>
-            <input type="text" id="setSheetId" placeholder="Paste Google Sheet URL or ID"
-              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-            <p class="text-xs text-slate-500 mt-1">Automatically creates <code>Users</code> and
-              <code>Applications</code> tabs if missing.</p>
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <h2 class="text-lg font-bold mb-5 text-slate-900">অনলাইন আবেদন ফর্ম</h2>
+
+        <form id="appForm" onsubmit="handleAppSubmit(event)" class="grid md:grid-cols-2 gap-4">
+
+          <!-- TOP FIELD: 5-Foot / Full-Size Applicant Photo -->
+          <div
+            class="md:col-span-2 bg-slate-50 border-2 border-dashed border-emerald-400 rounded-xl p-4 flex flex-col sm:flex-row items-center gap-4">
+            <div
+              class="w-28 h-36 bg-white border border-slate-200 rounded-lg overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
+              <img id="photoPreview" src="" alt="Preview" class="hidden w-full h-full object-cover">
+              <span id="photoPlaceholder" class="text-[11px] text-slate-400 text-center px-2">ছবির প্রিভিউ<br>(5ft /
+                Full Size)</span>
+            </div>
+            <div class="flex-1 w-full">
+              <label class="block text-sm font-bold text-slate-800 mb-1">আবেদনকারীর ছবি আপলোড করুন (5ft / Full Size
+                Picture) *</label>
+              <input type="file" id="appPhoto" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required
+                onchange="previewPhoto(event)"
+                class="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white file:text-xs file:font-semibold hover:file:bg-emerald-700 cursor-pointer">
+              <p class="text-xs text-slate-500 mt-1.5">ফরম্যাট: JPG, JPEG, PNG, বা WEBP (সর্বোচ্চ ৫ এমবি)। পরিষ্কার ও
+                সাম্প্রতিক ছবি দিন।</p>
+            </div>
           </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium mb-1">পদের নাম (Position) *</label>
+            <select id="appPosition" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="Marketing Executive (ME)">Marketing Executive (ME) — ১২,০০০–১৫,০০০ টাকা</option>
+              <option value="Marketing Manager (MM)">Marketing Manager (MM) — ২৫,০০০–৩০,০০০ টাকা</option>
+              <option value="Assistant General Manager (AGM) / RSM">AGM / RSM — ৪০,০০০–৫০,০০০ টাকা</option>
+            </select>
+          </div>
+
           <div>
-            <label class="block text-sm font-medium mb-1">Google Drive Folder ID or Full URL (for Photos &amp;
-              CVs)</label>
-            <input type="text" id="setFolderId" placeholder="Paste Drive Folder URL or ID"
+            <label class="block text-sm font-medium mb-1">মোবাইল নম্বর (Phone Number) *</label>
+            <input type="text" id="appPhone" required placeholder="01XXXXXXXXX"
               class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
           </div>
-          <hr class="my-2">
+
           <div>
-            <label class="block text-sm font-medium mb-1">Admin Username</label>
-            <input type="text" id="setAdminUser" required
+            <label class="block text-sm font-medium mb-1">ইমেইল / Gmail (ঐচ্ছিক)</label>
+            <input type="email" id="appEmail" placeholder="example@gmail.com (বাধ্যতামূলক নয়)"
               class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
           </div>
+
           <div>
-            <label class="block text-sm font-medium mb-1">New Admin Password (leave blank to keep current)</label>
-            <input type="password" id="setAdminPass" placeholder="Enter new password to change"
+            <label class="block text-sm font-medium mb-1">লিঙ্গ (Gender) *</label>
+            <select id="appGender" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="Male">পুরুষ (Male)</option>
+              <option value="Female">মহিলা (Female)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">বয়স (২০–৪০ বছর) *</label>
+            <input type="number" id="appAge" min="20" max="40" required placeholder="যেমন: ২৮"
               class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
           </div>
-          <button type="submit" id="saveSettingsBtn"
-            class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-lg text-sm cursor-pointer">Save
-            &amp; Verify Settings</button>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">শিক্ষাগত যোগ্যতা *</label>
+            <select id="appEducation" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="SSC">এসএসসি (SSC)</option>
+              <option value="HSC">এইচএসসি (HSC)</option>
+              <option value="Graduate">স্নাতক (Graduate / Honours)</option>
+              <option value="Masters">স্নাতকোত্তর (Masters)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">অভিজ্ঞতার বছর (ঐচ্ছিক)</label>
+            <input type="number" id="appExp" min="0" value="0"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+          </div>
+
+          <!-- PERMANENT ADDRESS -->
+          <div class="md:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">স্থায়ী ঠিকানা (Permanent Address) *</h3>
+            <div class="grid md:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium mb-1">বাসা/রোড (House/Road) *</label>
+                <input type="text" id="permHouseRoad" required placeholder="যেমন: বাসা ১২, রোড ৫"
+                  oninput="syncPresentIfSame()"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">গ্রাম/মহল্লা (Village/Area) *</label>
+                <input type="text" id="permVillageArea" required placeholder="যেমন: সেকশন ১০, মিরপুর"
+                  oninput="syncPresentIfSame()"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">ডাকঘর (Post Office) *</label>
+                <input type="text" id="permPostOffice" required placeholder="যেমন: মিরপুর - ১২১৬"
+                  oninput="syncPresentIfSame()"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">থানা/উপজেলা (Thana/Upazila) *</label>
+                <input type="text" id="permThana" required placeholder="যেমন: মিরপুর" oninput="syncPresentIfSame()"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm">
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-medium mb-1">জেলা (District) *</label>
+                <input type="text" id="permDistrict" required placeholder="যেমন: ঢাকা" oninput="syncPresentIfSame()"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm">
+              </div>
+            </div>
+          </div>
+
+          <!-- PRESENT ADDRESS -->
+          <div class="md:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-900">বর্তমান ঠিকানা (Present Address) *</h3>
+              <label
+                class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 cursor-pointer select-none bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">
+                <input type="checkbox" id="sameAsPermanent" onchange="toggleSameAddress()"
+                  class="w-4 h-4 accent-emerald-600 cursor-pointer">
+                স্থায়ী ঠিকানার অনুরূপ (Same as Permanent Address)
+              </label>
+            </div>
+            <div id="presentAddressFields" class="grid md:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium mb-1">বাসা/রোড (House/Road) *</label>
+                <input type="text" id="presHouseRoad" required placeholder="যেমন: বাসা ১২, রোড ৫"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">গ্রাম/মহল্লা (Village/Area) *</label>
+                <input type="text" id="presVillageArea" required placeholder="যেমন: সেকশন ১০, মিরপুর"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">ডাকঘর (Post Office) *</label>
+                <input type="text" id="presPostOffice" required placeholder="যেমন: মিরপুর - ১২১৬"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1">থানা/উপজেলা (Thana/Upazila) *</label>
+                <input type="text" id="presThana" required placeholder="যেমন: মিরপুর"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm">
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-medium mb-1">জেলা (District) *</label>
+                <input type="text" id="presDistrict" required placeholder="যেমন: ঢাকা"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm">
+              </div>
+            </div>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium mb-1">বিশেষ অগ্রাধিকার ক্যাটাগরি</label>
+            <select id="appPriority" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option value="General Candidate">সাধারণ প্রার্থী (General)</option>
+              <option value="Retired Army Officer">অবসরপ্রাপ্ত সেনা কর্মকর্তা (Retired Army)</option>
+              <option value="Retired Police Officer">অবসরপ্রাপ্ত পুলিশ কর্মকর্তা (Retired Police)</option>
+              <option value="Experienced Senior Marketing Officer">অভিজ্ঞ সিনিয়র মার্কেটিং কর্মকর্তা</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-sm font-medium mb-1">বায়োডাটা / সিভি আপলোড করুন (.doc, .docx, .pdf) *</label>
+            <input type="file" id="appFile"
+              accept=".doc,.docx,.pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"
+              required
+              class="w-full border border-dashed border-emerald-400 bg-emerald-50/40 rounded-lg px-3 py-3 text-sm file:mr-4 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white file:text-xs hover:file:bg-emerald-700 cursor-pointer">
+            <p class="text-xs text-slate-500 mt-1">সর্বোচ্চ সাইজ: ৫ এমবি (DOC, DOCX, বা PDF ফরম্যাট)।</p>
+          </div>
+
+          <div class="md:col-span-2 pt-2">
+            <button type="submit" id="submitAppBtn"
+              class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm transition cursor-pointer shadow-sm">আবেদন
+              জমা দিন</button>
+          </div>
         </form>
-        <div id="settingsMsg" class="mt-3 text-sm font-medium"></div>
+
+        <div id="appMsg" class="mt-3 text-sm text-rose-600 font-medium text-center"></div>
+      </div>
+    </section>
+
+    <!-- 3. ANIMATED CONGRATULATIONS PAGE -->
+    <section id="sec-success" class="hidden max-w-lg mx-auto py-8">
+      <div class="pop-in bg-white rounded-3xl shadow-lg border border-emerald-100 p-8 text-center">
+        <div class="mx-auto w-24 h-24 mb-5">
+          <svg viewBox="0 0 52 52" class="w-24 h-24">
+            <circle class="check-circle" cx="26" cy="26" r="24" />
+            <path class="check-mark" d="M14 27l7.5 7.5L38 18" />
+          </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-emerald-700">অভিনন্দন! (Congratulations)</h2>
+        <p class="text-slate-600 mt-2 text-sm leading-relaxed">
+          আপনার আবেদনটি সফলভাবে সম্পন্ন হয়েছে। আমাদের টিম খুব শীঘ্রই আপনার আবেদন যাচাই-বাছাই করবে।
+        </p>
+
+        <div class="mt-5 bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm text-emerald-900">
+          <p class="text-xs text-emerald-700">আপনার আবেদন আইডি</p>
+          <p id="successAppId" class="text-xl font-bold tracking-wide mt-0.5"></p>
+        </div>
+
+        <p class="mt-5 text-xs text-slate-500">
+          পরবর্তী ধাপ: আপনার বায়োডাটাসহ পদবী, থানা ও জেলা উল্লেখ করে WhatsApp-এ পাঠান:
+        </p>
+        <a id="waConfirmLink" href="https://wa.me/8801909694146" target="_blank"
+          class="inline-flex items-center justify-center gap-2 mt-2 bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm shadow transition">
+          WhatsApp: 01909-694146
+        </a>
+
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <button type="button" onclick="backToDashboard()"
+            class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-5 py-2 rounded-xl text-xs font-semibold cursor-pointer">ড্যাশবোর্ডে
+            ফিরে যান</button>
+        </div>
       </div>
     </section>
 
   </main>
 
   <script>
-    // 👇 PASTE THE SAME DEPLOYED APPS SCRIPT WEB APP URL (/exec) HERE
+    // 👇 PASTE YOUR DEPLOYED APPS SCRIPT WEB APP URL (/exec) HERE
     const API_URL = 'https://script.google.com/macros/s/AKfycbxFrVreY0hS2k3DLPTfzayZA-WdxgGv2MnScPuM6n-HS-BoIVQP3pv4MB9ms2F1L-MJ/exec';
 
-    let adminCreds = {user: '', pass: ''};
+    let currentUser = null;
 
     async function apiCall(payload) {
       const response = await fetch(API_URL, {
@@ -148,197 +448,319 @@
       return response.json();
     }
 
-    async function handleAdminLogin(e) {
-      e.preventDefault();
-      const u = document.getElementById('adminUser').value.trim();
-      const p = document.getElementById('adminPass').value;
-      const msg = document.getElementById('adminLoginMsg');
-      const btn = document.getElementById('adminLoginBtn');
-      btn.disabled = true;
-      msg.innerText = 'Checking...';
+    function showSection(name) {
+      ['auth', 'apply', 'success'].forEach(id => {
+        const el = document.getElementById('sec-' + id);
+        if (el) el.classList.add('hidden');
+      });
+      const target = document.getElementById('sec-' + name);
+      if (target) target.classList.remove('hidden');
 
-      try {
-        const res = await apiCall({action: 'adminLogin', username: u, password: p});
-        if (res && res.success) {
-          adminCreds = {user: u, pass: p};
-          msg.innerText = '';
-          document.getElementById('sec-adminLogin').classList.add('hidden');
-          document.getElementById('sec-adminDash').classList.remove('hidden');
-          document.getElementById('adminLogoutBtn').classList.remove('hidden');
-          switchAdminTab('apps');
-          loadAdminApps();
+      const banner = document.getElementById('jobBanner');
+      if (banner) banner.classList.toggle('hidden', name === 'success');
+    }
+
+    function toggleAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      document.getElementById('tabLogin').className = isLogin
+        ? 'flex-1 pb-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 cursor-pointer'
+        : 'flex-1 pb-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 cursor-pointer';
+      document.getElementById('tabRegister').className = !isLogin
+        ? 'flex-1 pb-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 cursor-pointer'
+        : 'flex-1 pb-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 cursor-pointer';
+      document.getElementById('authMsg').innerText = '';
+    }
+
+    // Address Sync ("Same as Permanent")
+    const ADDR_PAIRS = [
+      ['permHouseRoad', 'presHouseRoad'],
+      ['permVillageArea', 'presVillageArea'],
+      ['permPostOffice', 'presPostOffice'],
+      ['permThana', 'presThana'],
+      ['permDistrict', 'presDistrict']
+    ];
+
+    function toggleSameAddress() {
+      const checked = document.getElementById('sameAsPermanent').checked;
+      ADDR_PAIRS.forEach(([permId, presId]) => {
+        const permEl = document.getElementById(permId);
+        const presEl = document.getElementById(presId);
+        if (checked) {
+          presEl.value = permEl.value;
+          presEl.readOnly = true;
+          presEl.classList.add('bg-slate-100', 'text-slate-500');
+          presEl.classList.remove('bg-white');
         } else {
-          msg.innerText = (res && res.message) ? res.message : 'Invalid credentials.';
+          presEl.readOnly = false;
+          presEl.classList.remove('bg-slate-100', 'text-slate-500');
+          presEl.classList.add('bg-white');
         }
-      } catch (err) {
-        msg.innerText = 'Error: ' + err.message;
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function logoutAdmin() {
-      adminCreds = {user: '', pass: ''};
-      document.getElementById('adminPass').value = '';
-      document.getElementById('sec-adminDash').classList.add('hidden');
-      document.getElementById('adminLogoutBtn').classList.add('hidden');
-      document.getElementById('sec-adminLogin').classList.remove('hidden');
-    }
-
-    function switchAdminTab(tab) {
-      const isApps = tab === 'apps';
-      document.getElementById('adminPaneApps').classList.toggle('hidden', !isApps);
-      document.getElementById('adminPaneSettings').classList.toggle('hidden', isApps);
-      document.getElementById('adminTabApps').className = isApps
-        ? 'bg-slate-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer'
-        : 'bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer';
-      document.getElementById('adminTabSettings').className = !isApps
-        ? 'bg-slate-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer'
-        : 'bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer';
-
-      if (!isApps) loadAdminSettings();
-    }
-
-    async function loadAdminApps() {
-      const tbody = document.getElementById('adminTableBody');
-      tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-slate-400">Loading applications...</td></tr>';
-
-      try {
-        const res = await apiCall({
-          action: 'getAllApplications',
-          username: adminCreds.user,
-          password: adminCreds.pass
-        });
-        if (!res || !res.success) {
-          tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-rose-600">' + (res && res.message ? res.message : 'Link Google Sheet in Settings first.') + '</td></tr>';
-          return;
-        }
-        if (!res.apps.length) {
-          tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-slate-400">No applications yet.</td></tr>';
-          return;
-        }
-
-        tbody.innerHTML = res.apps.map(a => {
-          const badge = a.status === 'Accepted' ? 'bg-emerald-100 text-emerald-800'
-            : a.status === 'Declined' ? 'bg-rose-100 text-rose-800'
-              : 'bg-amber-100 text-amber-800';
-          const photoLink = (a.photoUrl && a.photoUrl.startsWith('http'))
-            ? '<a href="' + a.photoUrl + '" target="_blank" class="text-emerald-700 underline font-medium">View Photo</a>'
-            : '<span class="text-slate-400">No Photo</span>';
-          const cvLink = (a.cvUrl && a.cvUrl.startsWith('http'))
-            ? '<a href="' + a.cvUrl + '" target="_blank" class="text-blue-600 underline font-medium">View CV</a>'
-            : '<span class="text-slate-400">No CV</span>';
-
-          const permText = a.permanentAddress || (a.thana + ', ' + a.district);
-          const presText = a.presentAddress || permText;
-
-          const nextWaStatus = a.waStatus === 'Verified' ? 'Unverified' : 'Verified';
-          const waBtnClass = a.waStatus === 'Verified'
-            ? 'bg-green-100 text-green-800 hover:bg-green-200'
-            : 'bg-slate-200 text-slate-700 hover:bg-slate-300';
-          const waBtnLabel = a.waStatus === 'Verified' ? 'WA Verified ✓' : 'Verify WA';
-
-          return '<tr class="hover:bg-slate-50 align-top">'
-            + '<td class="p-3 font-medium">' + a.appId + '</td>'
-            + '<td class="p-3"><strong>' + a.fullName + '</strong><br><span class="text-slate-500">' + a.phone + '</span><br><span class="text-slate-400">' + (a.email || '') + '</span></td>'
-            + '<td class="p-3">' + a.position + '</td>'
-            + '<td class="p-3 max-w-[260px] space-y-1">'
-            + '<div><span class="font-semibold text-slate-700">স্থায়ী:</span> ' + permText + '</div>'
-            + '<div><span class="font-semibold text-slate-700">বর্তমান:</span> ' + presText + '</div>'
-            + '</td>'
-            + '<td class="p-3">' + a.gender + ', Age ' + a.age + '<br>' + a.education + ' | Exp: ' + a.experience + 'y<br><span class="text-emerald-700">' + a.priority + '</span></td>'
-            + '<td class="p-3 space-y-1">' + photoLink + '<br>' + cvLink + '</td>'
-            + '<td class="p-3"><span class="px-2 py-0.5 rounded-full font-semibold ' + badge + '">' + a.status + '</span></td>'
-            + '<td class="p-3 text-right space-x-1 whitespace-nowrap">'
-            + '<button type="button" onclick="markWhatsAppVerified(\'' + a.appId + '\', \'' + nextWaStatus + '\')" class="' + waBtnClass + ' px-2 py-1 rounded cursor-pointer">' + waBtnLabel + '</button>'
-            + '<button type="button" onclick="setStatus(\'' + a.appId + '\', \'Accepted\')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded cursor-pointer">Accept</button>'
-            + '<button type="button" onclick="setStatus(\'' + a.appId + '\', \'Declined\')" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1 rounded cursor-pointer">Decline</button>'
-            + '</td>'
-            + '</tr>';
-        }).join('');
-      } catch (err) {
-        tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-rose-600">Error: ' + err.message + '</td></tr>';
-      }
-    }
-
-    async function setStatus(appId, status) {
-      const res = await apiCall({
-        action: 'updateApplicationStatus',
-        username: adminCreds.user,
-        password: adminCreds.pass,
-        appId,
-        newStatus: status
       });
-      if (res && res.success) loadAdminApps();
     }
 
-    async function markWhatsAppVerified(appId, status) {
-      const res = await apiCall({
-        action: 'toggleWhatsAppVerified',
-        username: adminCreds.user,
-        password: adminCreds.pass,
-        appId,
-        status
+    function syncPresentIfSame() {
+      if (!document.getElementById('sameAsPermanent').checked) return;
+      ADDR_PAIRS.forEach(([permId, presId]) => {
+        document.getElementById(presId).value = document.getElementById(permId).value;
       });
-      if (res && res.success) loadAdminApps();
     }
 
-    async function loadAdminSettings() {
-      const msg = document.getElementById('settingsMsg');
-      msg.innerText = '';
-      try {
-        const res = await apiCall({
-          action: 'getAdminSettings',
-          username: adminCreds.user,
-          password: adminCreds.pass
-        });
-        if (res && res.success) {
-          document.getElementById('setSheetId').value = res.settings.spreadsheetId || '';
-          document.getElementById('setFolderId').value = res.settings.uploadFolderId || '';
-          document.getElementById('setAdminUser').value = res.settings.adminUsername || '';
-          document.getElementById('setAdminPass').value = '';
-        }
-      } catch (err) {
-        msg.className = 'mt-3 text-sm font-medium text-rose-600';
-        msg.innerText = 'Error loading settings: ' + err.message;
-      }
-    }
-
-    async function handleSaveSettings(e) {
+    async function handleRegister(e) {
       e.preventDefault();
-      const btn = document.getElementById('saveSettingsBtn');
-      const msg = document.getElementById('settingsMsg');
+      const msg = document.getElementById('authMsg');
+      const btn = document.getElementById('regBtn');
       btn.disabled = true;
-      btn.innerText = 'Verifying...';
-      msg.innerText = '';
+      msg.className = 'mt-3 text-sm text-center text-slate-500';
+      msg.innerText = 'আইডি তৈরি করা হচ্ছে...';
 
       try {
         const res = await apiCall({
-          action: 'saveAdminSettings',
-          username: adminCreds.user,
-          password: adminCreds.pass,
-          newSettings: {
-            spreadsheetId: document.getElementById('setSheetId').value,
-            uploadFolderId: document.getElementById('setFolderId').value,
-            adminUsername: document.getElementById('setAdminUser').value,
-            newPassword: document.getElementById('setAdminPass').value
+          action: 'registerUser',
+          data: {
+            fullName: document.getElementById('regName').value,
+            phone: document.getElementById('regPhone').value,
+            password: document.getElementById('regPass').value
           }
         });
         if (res && res.success) {
-          adminCreds = res.updatedCreds;
-          document.getElementById('setAdminPass').value = '';
-          msg.className = 'mt-3 text-sm font-medium text-emerald-700';
-          msg.innerText = '✅ ' + res.message;
+          onCandidateAuthenticated(res.user);
         } else {
-          msg.className = 'mt-3 text-sm font-medium text-rose-600';
-          msg.innerText = '❌ ' + (res && res.message ? res.message : 'Failed to save.');
+          msg.className = 'mt-3 text-sm text-center text-rose-600';
+          msg.innerText = (res && res.message) ? res.message : 'রেজিস্ট্রেশন ব্যর্থ হয়েছে।';
         }
       } catch (err) {
-        msg.className = 'mt-3 text-sm font-medium text-rose-600';
+        msg.className = 'mt-3 text-sm text-center text-rose-600';
         msg.innerText = 'Error: ' + err.message;
       } finally {
         btn.disabled = false;
-        btn.innerText = 'Save & Verify Settings';
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const msg = document.getElementById('authMsg');
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      msg.className = 'mt-3 text-sm text-center text-slate-500';
+      msg.innerText = 'লগইন হচ্ছে...';
+
+      try {
+        const res = await apiCall({
+          action: 'loginUser',
+          phone: document.getElementById('loginPhone').value,
+          password: document.getElementById('loginPass').value
+        });
+        if (res && res.success) {
+          onCandidateAuthenticated(res.user);
+        } else {
+          msg.className = 'mt-3 text-sm text-center text-rose-600';
+          msg.innerText = (res && res.message) ? res.message : 'লগইন ব্যর্থ হয়েছে।';
+        }
+      } catch (err) {
+        msg.className = 'mt-3 text-sm text-center text-rose-600';
+        msg.innerText = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function onCandidateAuthenticated(user) {
+      currentUser = user;
+      document.getElementById('userNameDisplay').innerText = user.fullName;
+      document.getElementById('userIdDisplay').innerText = user.candidateId;
+      document.getElementById('appPhone').value = user.phone || '';
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      showSection('apply');
+      loadMyApps();
+    }
+
+    function logoutCandidate() {
+      currentUser = null;
+      document.getElementById('logoutBtn').classList.add('hidden');
+      showSection('auth');
+    }
+
+    function backToDashboard() {
+      document.getElementById('confettiLayer').classList.add('hidden');
+      document.getElementById('confettiLayer').innerHTML = '';
+      showSection('apply');
+      loadMyApps();
+    }
+
+    function previewPhoto(event) {
+      const file = event.target.files[0];
+      const img = document.getElementById('photoPreview');
+      const placeholder = document.getElementById('photoPlaceholder');
+      if (!file) {
+        img.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        img.src = e.target.result;
+        img.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function launchConfetti() {
+      const layer = document.getElementById('confettiLayer');
+      layer.innerHTML = '';
+      layer.classList.remove('hidden');
+      const colors = ['#059669', '#10b981', '#f59e0b', '#3b82f6', '#ec4899', '#8b5cf6'];
+      for (let i = 0; i < 65; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (2.2 + Math.random() * 2.2) + 's';
+        piece.style.animationDelay = (Math.random() * 0.6) + 's';
+        layer.appendChild(piece);
+      }
+      setTimeout(() => {
+        layer.classList.add('hidden');
+        layer.innerHTML = '';
+      }, 5000);
+    }
+
+    async function loadMyApps() {
+      if (!currentUser) return;
+      try {
+        const res = await apiCall({
+          action: 'getMyApplications',
+          candidateId: currentUser.candidateId
+        });
+        const apps = (res && res.apps) ? res.apps : [];
+        const box = document.getElementById('myAppsBox');
+        const list = document.getElementById('myAppsList');
+        if (!apps.length) {
+          box.classList.add('hidden');
+          return;
+        }
+        box.classList.remove('hidden');
+        list.innerHTML = apps.map(a => {
+          const badge = a.status === 'Accepted' ? 'bg-emerald-100 text-emerald-800'
+            : a.status === 'Declined' ? 'bg-rose-100 text-rose-800'
+              : 'bg-amber-100 text-amber-800';
+          return '<div class="flex flex-wrap justify-between items-center bg-slate-50 border rounded-lg p-3 gap-2">'
+            + '<div><strong>' + a.appId + '</strong> — ' + a.position + ' (' + a.thana + ', ' + a.district + ')</div>'
+            + '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ' + badge + '">' + a.status + '</span>'
+            + '</div>';
+        }).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => resolve({
+          name: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          data: e.target.result.split(',')[1]
+        });
+        reader.onerror = () => reject(new Error('Failed to read ' + file.name));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleAppSubmit(e) {
+      e.preventDefault();
+      const photoFile = document.getElementById('appPhoto').files[0];
+      const cvFile = document.getElementById('appFile').files[0];
+      const msg = document.getElementById('appMsg');
+      const btn = document.getElementById('submitAppBtn');
+      msg.innerText = '';
+
+      if (!photoFile) {msg.innerText = 'অনুগ্রহ করে আপনার ছবি আপলোড করুন।'; return;}
+      if (photoFile.size > 5 * 1024 * 1024) {msg.innerText = 'ছবির সাইজ ৫ এমবির কম হতে হবে।'; return;}
+      if (!cvFile) {msg.innerText = 'অনুগ্রহ করে আপনার সিভি (.doc, .docx, বা .pdf) আপলোড করুন।'; return;}
+      if (cvFile.size > 5 * 1024 * 1024) {msg.innerText = 'সিভি ফাইলের সাইজ ৫ এমবির কম হতে হবে।'; return;}
+
+      btn.disabled = true;
+      btn.innerText = 'আপলোড ও জমা হচ্ছে... অনুগ্রহ করে অপেক্ষা করুন';
+
+      try {
+        const [photoObj, fileObj] = await Promise.all([
+          readFileAsBase64(photoFile),
+          readFileAsBase64(cvFile)
+        ]);
+
+        const sameAsPermanent = document.getElementById('sameAsPermanent').checked;
+        const permanentAddress = {
+          houseRoad: document.getElementById('permHouseRoad').value.trim(),
+          villageArea: document.getElementById('permVillageArea').value.trim(),
+          postOffice: document.getElementById('permPostOffice').value.trim(),
+          thana: document.getElementById('permThana').value.trim(),
+          district: document.getElementById('permDistrict').value.trim()
+        };
+        const presentAddress = sameAsPermanent ? permanentAddress : {
+          houseRoad: document.getElementById('presHouseRoad').value.trim(),
+          villageArea: document.getElementById('presVillageArea').value.trim(),
+          postOffice: document.getElementById('presPostOffice').value.trim(),
+          thana: document.getElementById('presThana').value.trim(),
+          district: document.getElementById('presDistrict').value.trim()
+        };
+
+        const formData = {
+          candidateId: currentUser.candidateId,
+          fullName: currentUser.fullName,
+          phone: document.getElementById('appPhone').value.trim(),
+          email: document.getElementById('appEmail').value.trim(),
+          gender: document.getElementById('appGender').value,
+          age: document.getElementById('appAge').value,
+          position: document.getElementById('appPosition').value,
+          education: document.getElementById('appEducation').value,
+          experience: document.getElementById('appExp').value,
+          district: permanentAddress.district,
+          thana: permanentAddress.thana,
+          sameAsPermanent: sameAsPermanent,
+          permanentAddress: permanentAddress,
+          presentAddress: presentAddress,
+          priority: document.getElementById('appPriority').value
+        };
+
+        const res = await apiCall({
+          action: 'submitApplication',
+          formData,
+          fileObj,
+          photoObj
+        });
+
+        if (res && res.success) {
+          document.getElementById('successAppId').innerText = res.appId;
+          const waText = encodeURIComponent(
+            'আসসালামু আলাইকুম, আমি আবেদন করেছি।\n'
+            + 'App ID: ' + res.appId + '\n'
+            + 'নাম: ' + currentUser.fullName + '\n'
+            + 'মোবাইল: ' + formData.phone + '\n'
+            + 'পদবী: ' + formData.position + '\n'
+            + 'থানা ও জেলা: ' + permanentAddress.thana + ', ' + permanentAddress.district
+          );
+          const waLink = document.getElementById('waConfirmLink');
+          if (waLink) waLink.href = 'https://wa.me/8801909694146?text=' + waText;
+
+          document.getElementById('appForm').reset();
+          document.getElementById('appPhone').value = currentUser.phone || '';
+          toggleSameAddress();
+          document.getElementById('photoPreview').classList.add('hidden');
+          document.getElementById('photoPlaceholder').classList.remove('hidden');
+
+          showSection('success');
+          launchConfetti();
+        } else {
+          msg.innerText = (res && res.message) ? res.message : 'আবেদন জমা দেওয়া যায়নি।';
+        }
+      } catch (err) {
+        msg.innerText = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'আবেদন জমা দিন';
       }
     }
   </script>
