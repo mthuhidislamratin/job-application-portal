@@ -1,15 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+  <link rel="icon" type="image/ico" href="/logo.ico">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Control Panel</title>
   <script src="https://cdn.tailwindcss.com"></script>
- <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
   <style>
-    body { font-family: 'Noto Sans Bengali', sans-serif; }
+    body {
+      font-family: 'Noto Sans Bengali', sans-serif;
+    }
   </style>
 </head>
+
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
   <header class="bg-slate-900 text-white shadow">
@@ -18,7 +24,9 @@
         <h1 class="text-lg font-bold tracking-tight">Admin Control Panel</h1>
         <p class="text-xs text-slate-400">Private Management Console</p>
       </div>
-      <button type="button" id="adminLogoutBtn" onclick="logoutAdmin()" class="hidden bg-rose-600 hover:bg-rose-700 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Sign Out</button>
+      <button type="button" id="adminLogoutBtn" onclick="logoutAdmin()"
+        class="hidden bg-rose-600 hover:bg-rose-700 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Sign
+        Out</button>
     </div>
   </header>
 
@@ -31,13 +39,17 @@
       <form onsubmit="handleAdminLogin(event)" class="space-y-4">
         <div>
           <label class="block text-sm font-medium mb-1">Username</label>
-          <input type="text" id="adminUser" required placeholder="admin" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-700">
+          <input type="text" id="adminUser" required placeholder="admin"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-700">
         </div>
         <div>
           <label class="block text-sm font-medium mb-1">Password</label>
-          <input type="password" id="adminPass" required placeholder="Enter admin password" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-700">
+          <input type="password" id="adminPass" required placeholder="Enter admin password"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-700">
         </div>
-        <button type="submit" id="adminLoginBtn" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg text-sm cursor-pointer">Sign In</button>
+        <button type="submit" id="adminLoginBtn"
+          class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg text-sm cursor-pointer">Sign
+          In</button>
       </form>
       <div id="adminLoginMsg" class="mt-3 text-sm text-rose-600 text-center font-medium"></div>
     </section>
@@ -50,18 +62,27 @@
           <p class="text-xs text-slate-500">View &amp; download applications, registered users, and Drive files</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="switchAdminTab('apps')" id="adminTabApps" class="bg-slate-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Applications</button>
-          <button type="button" onclick="switchAdminTab('users')" id="adminTabUsers" class="bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Users</button>
-          <button type="button" onclick="switchAdminTab('files')" id="adminTabFiles" class="bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Drive Files</button>
-          <button type="button" onclick="switchAdminTab('settings')" id="adminTabSettings" class="bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Settings</button>
+          <button type="button" onclick="switchAdminTab('apps')" id="adminTabApps"
+            class="bg-slate-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Applications</button>
+          <button type="button" onclick="switchAdminTab('users')" id="adminTabUsers"
+            class="bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Users</button>
+          <button type="button" onclick="switchAdminTab('files')" id="adminTabFiles"
+            class="bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Drive
+            Files</button>
+          <button type="button" onclick="switchAdminTab('settings')" id="adminTabSettings"
+            class="bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Settings</button>
         </div>
       </div>
 
       <!-- Applications Tab -->
       <div id="adminPaneApps" class="overflow-x-auto">
         <div class="flex justify-end gap-2 mb-2">
-          <button type="button" onclick="downloadAppsCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Download CSV</button>
-          <button type="button" onclick="loadAdminApps()" class="bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Refresh List</button>
+          <button type="button" onclick="downloadAppsCSV()"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Download
+            CSV</button>
+          <button type="button" onclick="loadAdminApps()"
+            class="bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Refresh
+            List</button>
         </div>
         <table class="w-full text-left text-xs border-collapse">
           <thead>
@@ -83,8 +104,12 @@
       <!-- Users Tab -->
       <div id="adminPaneUsers" class="hidden overflow-x-auto">
         <div class="flex justify-end gap-2 mb-2">
-          <button type="button" onclick="downloadUsersCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Download CSV</button>
-          <button type="button" onclick="loadAdminUsers()" class="bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Refresh Users</button>
+          <button type="button" onclick="downloadUsersCSV()"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Download
+            CSV</button>
+          <button type="button" onclick="loadAdminUsers()"
+            class="bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Refresh
+            Users</button>
         </div>
         <table class="w-full text-left text-xs border-collapse">
           <thead>
@@ -102,7 +127,9 @@
       <!-- Drive Files Tab -->
       <div id="adminPaneFiles" class="hidden overflow-x-auto">
         <div class="flex justify-end mb-2">
-          <button type="button" onclick="loadDriveFiles()" class="bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Refresh Files</button>
+          <button type="button" onclick="loadDriveFiles()"
+            class="bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Refresh
+            Files</button>
         </div>
         <table class="w-full text-left text-xs border-collapse">
           <thead>
@@ -123,23 +150,31 @@
         <form onsubmit="handleSaveSettings(event)" class="space-y-4">
           <div>
             <label class="block text-sm font-medium mb-1">Google Sheet ID or Full URL</label>
-            <input type="text" id="setSheetId" placeholder="Paste Google Sheet URL or ID" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-            <p class="text-xs text-slate-500 mt-1">Automatically creates <code>Users</code> and <code>Applications</code> tabs if missing.</p>
+            <input type="text" id="setSheetId" placeholder="Paste Google Sheet URL or ID"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <p class="text-xs text-slate-500 mt-1">Automatically creates <code>Users</code> and
+              <code>Applications</code> tabs if missing.</p>
           </div>
           <div>
-            <label class="block text-sm font-medium mb-1">Google Drive Folder ID or Full URL (for Photos &amp; CVs)</label>
-            <input type="text" id="setFolderId" placeholder="Paste Drive Folder URL or ID" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <label class="block text-sm font-medium mb-1">Google Drive Folder ID or Full URL (for Photos &amp;
+              CVs)</label>
+            <input type="text" id="setFolderId" placeholder="Paste Drive Folder URL or ID"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
           </div>
           <hr class="my-2">
           <div>
             <label class="block text-sm font-medium mb-1">Admin Username</label>
-            <input type="text" id="setAdminUser" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <input type="text" id="setAdminUser" required
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
           </div>
           <div>
             <label class="block text-sm font-medium mb-1">New Admin Password (leave blank to keep current)</label>
-            <input type="password" id="setAdminPass" placeholder="Enter new password to change" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <input type="password" id="setAdminPass" placeholder="Enter new password to change"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
           </div>
-          <button type="submit" id="saveSettingsBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-lg text-sm cursor-pointer">Save &amp; Verify Settings</button>
+          <button type="submit" id="saveSettingsBtn"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-lg text-sm cursor-pointer">Save
+            &amp; Verify Settings</button>
         </form>
         <div id="settingsMsg" class="mt-3 text-sm font-medium"></div>
       </div>
@@ -272,8 +307,8 @@
 
         tbody.innerHTML = cachedApps.map(a => {
           const badge = a.status === 'Accepted' ? 'bg-emerald-100 text-emerald-800'
-                      : a.status === 'Declined' ? 'bg-rose-100 text-rose-800'
-                      : 'bg-amber-100 text-amber-800';
+            : a.status === 'Declined' ? 'bg-rose-100 text-rose-800'
+              : 'bg-amber-100 text-amber-800';
           const photoLink = (a.photoUrl && a.photoUrl.startsWith('http'))
             ? '<a href="' + a.photoUrl + '" target="_blank" class="text-emerald-700 underline font-medium">View Photo</a>'
             : '<span class="text-slate-400">No Photo</span>';
@@ -295,16 +330,16 @@
             + '<td class="p-3"><strong>' + a.fullName + '</strong><br><span class="text-slate-500">' + a.phone + '</span><br><span class="text-slate-400">' + (a.email || '') + '</span></td>'
             + '<td class="p-3">' + a.position + '</td>'
             + '<td class="p-3 max-w-[260px] space-y-1">'
-            +   '<div><span class="font-semibold text-slate-700">স্থায়ী:</span> ' + permText + '</div>'
-            +   '<div><span class="font-semibold text-slate-700">বর্তমান:</span> ' + presText + '</div>'
+            + '<div><span class="font-semibold text-slate-700">স্থায়ী:</span> ' + permText + '</div>'
+            + '<div><span class="font-semibold text-slate-700">বর্তমান:</span> ' + presText + '</div>'
             + '</td>'
             + '<td class="p-3">' + a.gender + '<br>' + a.education + ' | Exp: ' + (a.experience || 'নেই') + '<br><span class="text-emerald-700">' + a.priority + '</span></td>'
             + '<td class="p-3 space-y-1">' + photoLink + '<br>' + cvLink + '</td>'
             + '<td class="p-3"><span class="px-2 py-0.5 rounded-full font-semibold ' + badge + '">' + a.status + '</span></td>'
             + '<td class="p-3 text-right space-x-1 whitespace-nowrap">'
-            +   '<button type="button" onclick="markWhatsAppVerified(\'' + a.appId + '\', \'' + nextWaStatus + '\')" class="' + waBtnClass + ' px-2 py-1 rounded cursor-pointer">' + waBtnLabel + '</button>'
-            +   '<button type="button" onclick="setStatus(\'' + a.appId + '\', \'Accepted\')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded cursor-pointer">Accept</button>'
-            +   '<button type="button" onclick="setStatus(\'' + a.appId + '\', \'Declined\')" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1 rounded cursor-pointer">Decline</button>'
+            + '<button type="button" onclick="markWhatsAppVerified(\'' + a.appId + '\', \'' + nextWaStatus + '\')" class="' + waBtnClass + ' px-2 py-1 rounded cursor-pointer">' + waBtnLabel + '</button>'
+            + '<button type="button" onclick="setStatus(\'' + a.appId + '\', \'Accepted\')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded cursor-pointer">Accept</button>'
+            + '<button type="button" onclick="setStatus(\'' + a.appId + '\', \'Declined\')" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1 rounded cursor-pointer">Decline</button>'
             + '</td>'
             + '</tr>';
         }).join('');
@@ -361,8 +396,8 @@
           + '<td class="p-3">' + f.sizeKB + ' KB</td>'
           + '<td class="p-3 text-slate-500">' + f.updatedAt + '</td>'
           + '<td class="p-3 text-right space-x-2 whitespace-nowrap">'
-          +   '<a href="' + f.viewUrl + '" target="_blank" class="text-blue-600 underline font-medium">View</a>'
-          +   '<a href="' + f.downloadUrl + '" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded">Download</a>'
+          + '<a href="' + f.viewUrl + '" target="_blank" class="text-blue-600 underline font-medium">View</a>'
+          + '<a href="' + f.downloadUrl + '" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded">Download</a>'
           + '</td>'
           + '</tr>'
         ).join('');
@@ -453,4 +488,5 @@
     }
   </script>
 </body>
+
 </html>
