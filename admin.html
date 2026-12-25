@@ -11,7 +11,7 @@
     rel="stylesheet">
   <style>
     body {
-      font-family: 'Noto Sans Bengali', sans-serif;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
     }
   </style>
 </head>
@@ -76,13 +76,18 @@
 
       <!-- Applications Tab -->
       <div id="adminPaneApps" class="overflow-x-auto">
-        <div class="flex justify-end gap-2 mb-2">
-          <button type="button" onclick="downloadAppsCSV()"
-            class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Download
-            CSV</button>
-          <button type="button" onclick="loadAdminApps()"
-            class="bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Refresh
-            List</button>
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+          <input type="text" id="searchApps" oninput="renderAdminApps()"
+            placeholder="Search by ID, name, phone, position, address, status..."
+            class="w-full sm:w-80 border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-slate-700">
+          <div class="flex gap-2">
+            <button type="button" onclick="downloadAppsCSV()"
+              class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Download
+              CSV</button>
+            <button type="button" onclick="loadAdminApps()"
+              class="bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Refresh
+              List</button>
+          </div>
         </div>
         <table class="w-full text-left text-xs border-collapse">
           <thead>
@@ -103,13 +108,18 @@
 
       <!-- Users Tab -->
       <div id="adminPaneUsers" class="hidden overflow-x-auto">
-        <div class="flex justify-end gap-2 mb-2">
-          <button type="button" onclick="downloadUsersCSV()"
-            class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Download
-            CSV</button>
-          <button type="button" onclick="loadAdminUsers()"
-            class="bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Refresh
-            Users</button>
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+          <input type="text" id="searchUsers" oninput="renderAdminUsers()"
+            placeholder="Search by candidate ID, name, or phone..."
+            class="w-full sm:w-72 border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-slate-700">
+          <div class="flex gap-2">
+            <button type="button" onclick="downloadUsersCSV()"
+              class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Download
+              CSV</button>
+            <button type="button" onclick="loadAdminUsers()"
+              class="bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Refresh
+              Users</button>
+          </div>
         </div>
         <table class="w-full text-left text-xs border-collapse">
           <thead>
@@ -126,7 +136,9 @@
 
       <!-- Drive Files Tab -->
       <div id="adminPaneFiles" class="hidden overflow-x-auto">
-        <div class="flex justify-end mb-2">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+          <input type="text" id="searchFiles" oninput="renderDriveFiles()" placeholder="Search by file name or type..."
+            class="w-full sm:w-72 border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-slate-700">
           <button type="button" onclick="loadDriveFiles()"
             class="bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer">Refresh
             Files</button>
@@ -153,7 +165,8 @@
             <input type="text" id="setSheetId" placeholder="Paste Google Sheet URL or ID"
               class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
             <p class="text-xs text-slate-500 mt-1">Automatically creates <code>Users</code> and
-              <code>Applications</code> tabs if missing.</p>
+              <code>Applications</code> tabs if missing.
+            </p>
           </div>
           <div>
             <label class="block text-sm font-medium mb-1">Google Drive Folder ID or Full URL (for Photos &amp;
@@ -185,46 +198,76 @@
   <script>
     // PASTE THE SAME DEPLOYED APPS SCRIPT WEB APP URL (/exec) HERE
     const API_URL = 'https://script.google.com/a/macros/diit.edu.bd/s/AKfycbwg232M0VrMtjUFLzB1yVfdHWQWmfn1xNkBk_t5B5u-SchguSAleyYigI-GSPN-OuWA/exec';
-
     let adminCreds = { user: '', pass: '' };
     let cachedApps = [];
     let cachedUsers = [];
+    let cachedFiles = [];
 
     async function apiCall(payload) {
-      const response = await fetch(API_URL, {
+      if (!API_URL) throw new Error('API_URL is empty. Paste your Apps Script /exec URL in admin.html.');
+      const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-      if (!response.ok) {
-        throw new Error('Network error (HTTP ' + response.status + ')');
-      }
-      return response.json();
+      if (!res.ok) throw new Error('Network error (' + res.status + ')');
+      return await res.json();
+    }
+
+    function switchAdminTab(tab) {
+      const panes = {
+        apps: document.getElementById('adminPaneApps'),
+        users: document.getElementById('adminPaneUsers'),
+        files: document.getElementById('adminPaneFiles'),
+        settings: document.getElementById('adminPaneSettings')
+      };
+      const buttons = {
+        apps: document.getElementById('adminTabApps'),
+        users: document.getElementById('adminTabUsers'),
+        files: document.getElementById('adminTabFiles'),
+        settings: document.getElementById('adminTabSettings')
+      };
+
+      Object.keys(panes).forEach(k => {
+        if (panes[k]) panes[k].classList.toggle('hidden', k !== tab);
+        if (buttons[k]) {
+          if (k === tab) {
+            buttons[k].className = 'bg-slate-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer';
+          } else {
+            buttons[k].className = 'bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer';
+          }
+        }
+      });
+
+      if (tab === 'apps') loadAdminApps();
+      if (tab === 'users') loadAdminUsers();
+      if (tab === 'files') loadDriveFiles();
+      if (tab === 'settings') loadAdminSettings();
     }
 
     async function handleAdminLogin(e) {
       e.preventDefault();
-      const u = document.getElementById('adminUser').value.trim();
-      const p = document.getElementById('adminPass').value;
+      const user = document.getElementById('adminUser').value.trim();
+      const pass = document.getElementById('adminPass').value;
       const msg = document.getElementById('adminLoginMsg');
       const btn = document.getElementById('adminLoginBtn');
+      msg.textContent = 'Verifying...';
       btn.disabled = true;
-      msg.innerText = 'Checking...';
 
       try {
-        const res = await apiCall({ action: 'adminLogin', username: u, password: p });
-        if (res && res.success) {
-          adminCreds = { user: u, pass: p };
-          msg.innerText = '';
-          document.getElementById('sec-adminLogin').classList.add('hidden');
-          document.getElementById('sec-adminDash').classList.remove('hidden');
-          document.getElementById('adminLogoutBtn').classList.remove('hidden');
-          switchAdminTab('apps');
-        } else {
-          msg.innerText = (res && res.message) ? res.message : 'Invalid credentials.';
+        const res = await apiCall({ action: 'adminLogin', username: user, password: pass });
+        if (!res || !res.success) {
+          msg.textContent = (res && res.message) ? res.message : 'Invalid credentials.';
+          return;
         }
+        adminCreds = { user, pass };
+        msg.textContent = '';
+        document.getElementById('sec-adminLogin').classList.add('hidden');
+        document.getElementById('sec-adminDash').classList.remove('hidden');
+        document.getElementById('adminLogoutBtn').classList.remove('hidden');
+        switchAdminTab('apps');
       } catch (err) {
-        msg.innerText = 'Error: ' + err.message;
+        msg.textContent = 'Error: ' + err.message;
       } finally {
         btn.disabled = false;
       }
@@ -234,118 +277,108 @@
       adminCreds = { user: '', pass: '' };
       cachedApps = [];
       cachedUsers = [];
-      document.getElementById('adminPass').value = '';
+      cachedFiles = [];
       document.getElementById('sec-adminDash').classList.add('hidden');
-      document.getElementById('adminLogoutBtn').classList.add('hidden');
       document.getElementById('sec-adminLogin').classList.remove('hidden');
+      document.getElementById('adminLogoutBtn').classList.add('hidden');
+      document.getElementById('adminPass').value = '';
     }
 
-    function switchAdminTab(tab) {
-      const tabs = ['apps', 'users', 'files', 'settings'];
-      tabs.forEach(t => {
-        const cap = t.charAt(0).toUpperCase() + t.slice(1);
-        document.getElementById('adminPane' + cap).classList.toggle('hidden', t !== tab);
-        document.getElementById('adminTab' + cap).className = (t === tab)
-          ? 'bg-slate-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer'
-          : 'bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer';
+    function renderAdminApps() {
+      const tbody = document.getElementById('adminTableBody');
+      const q = (document.getElementById('searchApps')?.value || '').trim().toLowerCase();
+
+      const filtered = !q ? cachedApps : cachedApps.filter(a => {
+        const haystack = [
+          a.appId, a.candidateId, a.fullName, a.phone, a.email,
+          a.position, a.gender, a.education, a.experience,
+          a.priority, a.status, a.waStatus,
+          a.permanentAddress, a.presentAddress, a.thana, a.district
+        ].join(' ').toLowerCase();
+        return haystack.includes(q);
       });
 
-      if (tab === 'apps') loadAdminApps();
-      if (tab === 'users') loadAdminUsers();
-      if (tab === 'files') loadDriveFiles();
-      if (tab === 'settings') loadAdminSettings();
-    }
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-slate-400">No matching applications found.</td></tr>';
+        return;
+      }
 
-    function exportCSV(filename, headers, rows) {
-      const escape = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-      const csv = '\uFEFF' + [headers.map(escape).join(',')]
-        .concat(rows.map(r => r.map(escape).join(',')))
-        .join('\r\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = filename;
-      link.click();
-      URL.revokeObjectURL(link.href);
-    }
+      tbody.innerHTML = filtered.map(a => {
+        const badge = a.status === 'Accepted' ? 'bg-emerald-100 text-emerald-800'
+          : a.status === 'Declined' ? 'bg-rose-100 text-rose-800'
+            : 'bg-amber-100 text-amber-800';
+        const photoLink = (a.photoUrl && a.photoUrl.startsWith('http'))
+          ? '<a href="' + a.photoUrl + '" target="_blank" class="text-emerald-700 underline font-medium">View Photo</a>'
+          : '<span class="text-slate-400">No Photo</span>';
+        const cvLink = (a.cvUrl && a.cvUrl.startsWith('http'))
+          ? '<a href="' + a.cvUrl + '" target="_blank" class="text-blue-600 underline font-medium">View CV</a>'
+          : '<span class="text-slate-400">No CV</span>';
 
-    function downloadAppsCSV() {
-      if (!cachedApps.length) return alert('No applications loaded yet.');
-      exportCSV('applications.csv',
-        ['App ID', 'Candidate ID', 'Name', 'Phone', 'Email', 'Gender', 'Position', 'Education', 'Permanent Address', 'Present Address', 'Priority', 'Experience', 'Status', 'WA Status', 'Photo URL', 'CV URL', 'Submitted At'],
-        cachedApps.map(a => [a.appId, a.candidateId, a.fullName, a.phone, a.email, a.gender, a.position, a.education, a.permanentAddress, a.presentAddress, a.priority, a.experience, a.status, a.waStatus, a.photoUrl, a.cvUrl, a.submittedAt])
-      );
-    }
+        const permText = a.permanentAddress || (a.thana + ', ' + a.district);
+        const presText = a.presentAddress || permText;
+        const nextWaStatus = a.waStatus === 'Verified' ? 'Unverified' : 'Verified';
+        const waBtnClass = a.waStatus === 'Verified'
+          ? 'bg-green-100 text-green-800 hover:bg-green-200'
+          : 'bg-slate-200 text-slate-700 hover:bg-slate-300';
+        const waBtnLabel = a.waStatus === 'Verified' ? 'WA Verified ✓' : 'Verify WA';
 
-    function downloadUsersCSV() {
-      if (!cachedUsers.length) return alert('No users loaded yet.');
-      exportCSV('users.csv',
-        ['Candidate ID', 'Full Name', 'Phone', 'Registered At'],
-        cachedUsers.map(u => [u.candidateId, u.fullName, u.phone, u.createdAt])
-      );
+        return '<tr class="hover:bg-slate-50 align-top">'
+          + '<td class="p-3 font-medium">' + a.appId + '</td>'
+          + '<td class="p-3"><strong>' + a.fullName + '</strong><br><span class="text-slate-500">' + a.phone + '</span><br><span class="text-slate-400">' + (a.email || '') + '</span></td>'
+          + '<td class="p-3">' + a.position + '</td>'
+          + '<td class="p-3 max-w-[260px] space-y-1">'
+          + '<div><span class="font-semibold text-slate-700">স্থায়ী:</span> ' + permText + '</div>'
+          + '<div><span class="font-semibold text-slate-700">বর্তমান:</span> ' + presText + '</div>'
+          + '</td>'
+          + '<td class="p-3">' + a.gender + '<br>' + a.education + ' | Exp: ' + (a.experience || 'নেই') + '<br><span class="text-emerald-700">' + a.priority + '</span></td>'
+          + '<td class="p-3 space-y-1">' + photoLink + '<br>' + cvLink + '</td>'
+          + '<td class="p-3"><span class="px-2 py-0.5 rounded-full font-semibold ' + badge + '">' + a.status + '</span></td>'
+          + '<td class="p-3 text-right space-x-1 whitespace-nowrap">'
+          + '<button type="button" onclick="markWhatsAppVerified(\'' + a.appId + '\', \'' + nextWaStatus + '\')" class="' + waBtnClass + ' px-2 py-1 rounded cursor-pointer">' + waBtnLabel + '</button>'
+          + '<button type="button" onclick="setStatus(\'' + a.appId + '\', \'Accepted\')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded cursor-pointer">Accept</button>'
+          + '<button type="button" onclick="setStatus(\'' + a.appId + '\', \'Declined\')" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1 rounded cursor-pointer">Decline</button>'
+          + '</td>'
+          + '</tr>';
+      }).join('');
     }
 
     async function loadAdminApps() {
       const tbody = document.getElementById('adminTableBody');
       tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-slate-400">Loading applications...</td></tr>';
-
       try {
-        const res = await apiCall({
-          action: 'getAllApplications',
-          username: adminCreds.user,
-          password: adminCreds.pass
-        });
+        const res = await apiCall({ action: 'getAllApplications', username: adminCreds.user, password: adminCreds.pass });
         if (!res || !res.success) {
           tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-rose-600">' + (res && res.message ? res.message : 'Link Google Sheet in Settings first.') + '</td></tr>';
           return;
         }
         cachedApps = res.apps || [];
-        if (!cachedApps.length) {
-          tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-slate-400">No applications yet.</td></tr>';
-          return;
-        }
-
-        tbody.innerHTML = cachedApps.map(a => {
-          const badge = a.status === 'Accepted' ? 'bg-emerald-100 text-emerald-800'
-            : a.status === 'Declined' ? 'bg-rose-100 text-rose-800'
-              : 'bg-amber-100 text-amber-800';
-          const photoLink = (a.photoUrl && a.photoUrl.startsWith('http'))
-            ? '<a href="' + a.photoUrl + '" target="_blank" class="text-emerald-700 underline font-medium">View Photo</a>'
-            : '<span class="text-slate-400">No Photo</span>';
-          const cvLink = (a.cvUrl && a.cvUrl.startsWith('http'))
-            ? '<a href="' + a.cvUrl + '" target="_blank" class="text-blue-600 underline font-medium">View CV</a>'
-            : '<span class="text-slate-400">No CV</span>';
-
-          const permText = a.permanentAddress || (a.thana + ', ' + a.district);
-          const presText = a.presentAddress || permText;
-
-          const nextWaStatus = a.waStatus === 'Verified' ? 'Unverified' : 'Verified';
-          const waBtnClass = a.waStatus === 'Verified'
-            ? 'bg-green-100 text-green-800 hover:bg-green-200'
-            : 'bg-slate-200 text-slate-700 hover:bg-slate-300';
-          const waBtnLabel = a.waStatus === 'Verified' ? 'WA Verified ✓' : 'Verify WA';
-
-          return '<tr class="hover:bg-slate-50 align-top">'
-            + '<td class="p-3 font-medium">' + a.appId + '</td>'
-            + '<td class="p-3"><strong>' + a.fullName + '</strong><br><span class="text-slate-500">' + a.phone + '</span><br><span class="text-slate-400">' + (a.email || '') + '</span></td>'
-            + '<td class="p-3">' + a.position + '</td>'
-            + '<td class="p-3 max-w-[260px] space-y-1">'
-            + '<div><span class="font-semibold text-slate-700">স্থায়ী:</span> ' + permText + '</div>'
-            + '<div><span class="font-semibold text-slate-700">বর্তমান:</span> ' + presText + '</div>'
-            + '</td>'
-            + '<td class="p-3">' + a.gender + '<br>' + a.education + ' | Exp: ' + (a.experience || 'নেই') + '<br><span class="text-emerald-700">' + a.priority + '</span></td>'
-            + '<td class="p-3 space-y-1">' + photoLink + '<br>' + cvLink + '</td>'
-            + '<td class="p-3"><span class="px-2 py-0.5 rounded-full font-semibold ' + badge + '">' + a.status + '</span></td>'
-            + '<td class="p-3 text-right space-x-1 whitespace-nowrap">'
-            + '<button type="button" onclick="markWhatsAppVerified(\'' + a.appId + '\', \'' + nextWaStatus + '\')" class="' + waBtnClass + ' px-2 py-1 rounded cursor-pointer">' + waBtnLabel + '</button>'
-            + '<button type="button" onclick="setStatus(\'' + a.appId + '\', \'Accepted\')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded cursor-pointer">Accept</button>'
-            + '<button type="button" onclick="setStatus(\'' + a.appId + '\', \'Declined\')" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1 rounded cursor-pointer">Decline</button>'
-            + '</td>'
-            + '</tr>';
-        }).join('');
+        renderAdminApps();
       } catch (err) {
         tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-rose-600">Error: ' + err.message + '</td></tr>';
       }
+    }
+
+    function renderAdminUsers() {
+      const tbody = document.getElementById('adminUsersBody');
+      const q = (document.getElementById('searchUsers')?.value || '').trim().toLowerCase();
+
+      const filtered = !q ? cachedUsers : cachedUsers.filter(u =>
+        [u.candidateId, u.fullName, u.phone, u.createdAt].join(' ').toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400">No matching users found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(u =>
+        '<tr class="hover:bg-slate-50">'
+        + '<td class="p-3 font-medium">' + u.candidateId + '</td>'
+        + '<td class="p-3">' + u.fullName + '</td>'
+        + '<td class="p-3">' + u.phone + '</td>'
+        + '<td class="p-3 text-slate-500">' + u.createdAt + '</td>'
+        + '</tr>'
+      ).join('');
     }
 
     async function loadAdminUsers() {
@@ -358,21 +391,37 @@
           return;
         }
         cachedUsers = res.users || [];
-        if (!cachedUsers.length) {
-          tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400">No registered users yet.</td></tr>';
-          return;
-        }
-        tbody.innerHTML = cachedUsers.map(u =>
-          '<tr class="hover:bg-slate-50">'
-          + '<td class="p-3 font-medium">' + u.candidateId + '</td>'
-          + '<td class="p-3">' + u.fullName + '</td>'
-          + '<td class="p-3">' + u.phone + '</td>'
-          + '<td class="p-3 text-slate-500">' + u.createdAt + '</td>'
-          + '</tr>'
-        ).join('');
+        renderAdminUsers();
       } catch (err) {
         tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-rose-600">Error: ' + err.message + '</td></tr>';
       }
+    }
+
+    function renderDriveFiles() {
+      const tbody = document.getElementById('adminFilesBody');
+      const q = (document.getElementById('searchFiles')?.value || '').trim().toLowerCase();
+
+      const filtered = !q ? cachedFiles : cachedFiles.filter(f =>
+        [f.name, f.mimeType, f.updatedAt].join(' ').toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">No matching files found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(f =>
+        '<tr class="hover:bg-slate-50">'
+        + '<td class="p-3 font-medium break-all">' + f.name + '</td>'
+        + '<td class="p-3 text-slate-500">' + f.mimeType + '</td>'
+        + '<td class="p-3">' + f.sizeKB + ' KB</td>'
+        + '<td class="p-3 text-slate-500">' + f.updatedAt + '</td>'
+        + '<td class="p-3 text-right space-x-2 whitespace-nowrap">'
+        + '<a href="' + f.viewUrl + '" target="_blank" class="text-blue-600 underline font-medium">View</a>'
+        + '<a href="' + f.downloadUrl + '" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded">Download</a>'
+        + '</td>'
+        + '</tr>'
+      ).join('');
     }
 
     async function loadDriveFiles() {
@@ -384,107 +433,123 @@
           tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-rose-600">' + (res && res.message ? res.message : 'Failed to load files.') + '</td></tr>';
           return;
         }
-        const files = res.files || [];
-        if (!files.length) {
-          tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">No files in Drive folder yet.</td></tr>';
-          return;
-        }
-        tbody.innerHTML = files.map(f =>
-          '<tr class="hover:bg-slate-50">'
-          + '<td class="p-3 font-medium break-all">' + f.name + '</td>'
-          + '<td class="p-3 text-slate-500">' + f.mimeType + '</td>'
-          + '<td class="p-3">' + f.sizeKB + ' KB</td>'
-          + '<td class="p-3 text-slate-500">' + f.updatedAt + '</td>'
-          + '<td class="p-3 text-right space-x-2 whitespace-nowrap">'
-          + '<a href="' + f.viewUrl + '" target="_blank" class="text-blue-600 underline font-medium">View</a>'
-          + '<a href="' + f.downloadUrl + '" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded">Download</a>'
-          + '</td>'
-          + '</tr>'
-        ).join('');
+        cachedFiles = res.files || [];
+        renderDriveFiles();
       } catch (err) {
         tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-rose-600">Error: ' + err.message + '</td></tr>';
       }
     }
 
     async function setStatus(appId, status) {
-      const res = await apiCall({
-        action: 'updateApplicationStatus',
-        username: adminCreds.user,
-        password: adminCreds.pass,
-        appId,
-        newStatus: status
-      });
-      if (res && res.success) loadAdminApps();
+      try {
+        const res = await apiCall({ action: 'updateApplicationStatus', username: adminCreds.user, password: adminCreds.pass, appId, status });
+        if (res && res.success) {
+          const item = cachedApps.find(a => a.appId === appId);
+          if (item) item.status = status;
+          renderAdminApps();
+        } else {
+          alert((res && res.message) || 'Failed to update status.');
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
     }
 
-    async function markWhatsAppVerified(appId, status) {
-      const res = await apiCall({
-        action: 'toggleWhatsAppVerified',
-        username: adminCreds.user,
-        password: adminCreds.pass,
-        appId,
-        status
-      });
-      if (res && res.success) loadAdminApps();
+    async function markWhatsAppVerified(appId, waStatus) {
+      try {
+        const res = await apiCall({ action: 'toggleWhatsAppVerified', username: adminCreds.user, password: adminCreds.pass, appId, waStatus });
+        if (res && res.success) {
+          const item = cachedApps.find(a => a.appId === appId);
+          if (item) item.waStatus = waStatus;
+          renderAdminApps();
+        } else {
+          alert((res && res.message) || 'Failed to update WhatsApp status.');
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
     }
 
     async function loadAdminSettings() {
-      const msg = document.getElementById('settingsMsg');
-      msg.innerText = '';
       try {
-        const res = await apiCall({
-          action: 'getAdminSettings',
-          username: adminCreds.user,
-          password: adminCreds.pass
-        });
-        if (res && res.success) {
+        const res = await apiCall({ action: 'getAdminSettings', username: adminCreds.user, password: adminCreds.pass });
+        if (res && res.success && res.settings) {
           document.getElementById('setSheetId').value = res.settings.spreadsheetId || '';
           document.getElementById('setFolderId').value = res.settings.uploadFolderId || '';
           document.getElementById('setAdminUser').value = res.settings.adminUsername || '';
-          document.getElementById('setAdminPass').value = '';
         }
       } catch (err) {
-        msg.className = 'mt-3 text-sm font-medium text-rose-600';
-        msg.innerText = 'Error loading settings: ' + err.message;
+        console.error(err);
       }
     }
 
     async function handleSaveSettings(e) {
       e.preventDefault();
-      const btn = document.getElementById('saveSettingsBtn');
       const msg = document.getElementById('settingsMsg');
+      const btn = document.getElementById('saveSettingsBtn');
+      msg.className = 'mt-3 text-sm font-medium text-slate-600';
+      msg.textContent = 'Saving & verifying...';
       btn.disabled = true;
-      btn.innerText = 'Verifying...';
-      msg.innerText = '';
+
+      const spreadsheetId = document.getElementById('setSheetId').value.trim();
+      const uploadFolderId = document.getElementById('setFolderId').value.trim();
+      const newUsername = document.getElementById('setAdminUser').value.trim();
+      const newPassword = document.getElementById('setAdminPass').value;
 
       try {
         const res = await apiCall({
           action: 'saveAdminSettings',
           username: adminCreds.user,
           password: adminCreds.pass,
-          newSettings: {
-            spreadsheetId: document.getElementById('setSheetId').value,
-            uploadFolderId: document.getElementById('setFolderId').value,
-            adminUsername: document.getElementById('setAdminUser').value,
-            newPassword: document.getElementById('setAdminPass').value
-          }
+          spreadsheetId,
+          uploadFolderId,
+          newUsername,
+          newPassword
         });
         if (res && res.success) {
-          adminCreds = res.updatedCreds;
-          document.getElementById('setAdminPass').value = '';
           msg.className = 'mt-3 text-sm font-medium text-emerald-700';
-          msg.innerText = '✅ ' + res.message;
+          msg.textContent = res.message || 'Settings saved and verified.';
+          if (newUsername) adminCreds.user = newUsername;
+          if (newPassword) adminCreds.pass = newPassword;
+          document.getElementById('setAdminPass').value = '';
         } else {
           msg.className = 'mt-3 text-sm font-medium text-rose-600';
-          msg.innerText = '❌ ' + (res && res.message ? res.message : 'Failed to save.');
+          msg.textContent = (res && res.message) ? res.message : 'Failed to save settings.';
         }
       } catch (err) {
         msg.className = 'mt-3 text-sm font-medium text-rose-600';
-        msg.innerText = 'Error: ' + err.message;
+        msg.textContent = 'Error: ' + err.message;
       } finally {
         btn.disabled = false;
-        btn.innerText = 'Save & Verify Settings';
       }
+    }
+
+    function exportToCSV(filename, headers, rows) {
+      const escapeCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const csv = '\uFEFF' + [headers.map(escapeCell).join(','), ...rows.map(r => r.map(escapeCell).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadAppsCSV() {
+      if (!cachedApps.length) return alert('No applications to export.');
+      exportToCSV('applications.csv',
+        ['App ID', 'Candidate ID', 'Name', 'Phone', 'Email', 'Gender', 'Position', 'Education', 'District', 'Thana', 'Priority', 'Experience', 'CV URL', 'Photo URL', 'Status', 'WA Status', 'Permanent Address', 'Present Address', 'Submitted At'],
+        cachedApps.map(a => [a.appId, a.candidateId, a.fullName, a.phone, a.email, a.gender, a.position, a.education, a.district, a.thana, a.priority, a.experience, a.cvUrl, a.photoUrl, a.status, a.waStatus, a.permanentAddress, a.presentAddress, a.submittedAt])
+      );
+    }
+
+    function downloadUsersCSV() {
+      if (!cachedUsers.length) return alert('No users to export.');
+      exportToCSV('users.csv',
+        ['Candidate ID', 'Full Name', 'Phone', 'Created At'],
+        cachedUsers.map(u => [u.candidateId, u.fullName, u.phone, u.createdAt])
+      );
     }
   </script>
 </body>
